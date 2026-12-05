@@ -147,6 +147,7 @@
     $("catName").textContent = c ? c.name : (curCat === ALL ? "전체" : "미분류");
     $("catCount").textContent = "클립 " + mine.length + "개";
     $("catEdit").hidden = !c;
+    $("playAllBtn").hidden = mine.length < 2;
     $("catUrl").placeholder = c ? "이 서랍에 넣을 링크 또는 검색" : "링크 붙여넣기 또는 유튜브 검색";
 
     $("q").hidden = mine.length < SEARCH_FROM;
@@ -265,9 +266,22 @@
     var t = now();
     $("now").textContent = C.fmt(t);
     var r = range();
-    // 구간 재생 중 끝에 닿으면 시작으로 돌아가 반복한다.
-    if (player && segmentOn && r.ok && t >= r.e) player.seekTo(r.s, true);
+    if (!player || !r.ok) return;
+    // 이어서 재생 중 다른 영상으로 넘어가는 동안에는, 새 구간 안으로 들어올 때까지 기다린다.
+    if (switching) {
+      if (t >= r.s - 1 && t < r.e) { switching = false; applySpeed(); }
+      return;
+    }
+    if (!segmentOn || t < r.e) return;
+    // 구간 끝: 이어서 재생이면 다음 클립으로, 아니면 시작으로 돌아가 반복한다.
+    if (cur.queue) queueGo(cur.qi + 1); else player.seekTo(r.s, true);
   }
+  var switching = false;
+  function applySpeed() {
+    $("speedBtn").textContent = C.fmtSpeed(cur ? cur.speed : 1);
+    if (playerReady && player && cur) { try { player.setPlaybackRate(cur.speed); } catch (e) {} }
+  }
+  $("speedBtn").addEventListener("click", function () { if (!cur) return; cur.speed = C.nextSpeed(cur.speed); applySpeed(); });
   function playSegment() {
     var r = range();
     if (!r.ok) return setHint("hint", "시작과 끝을 먼저 콕 찍어 주세요.", true);
@@ -277,7 +291,7 @@
     player.playVideo();
   }
   function mountPlayer(videoId, startAt, autoSegment) {
-    playerReady = false; segmentOn = false;
+    playerReady = false; segmentOn = false; switching = false;
     playerMsg("영상을 불러오는 중…");
     loadApi().then(function () {
       if (!cur || cur.videoId !== videoId) return;
@@ -290,6 +304,7 @@
             if (!player || ev.target !== player) return; // 준비되기 전에 화면을 닫은 경우
             playerReady = true; playerMsg("");
             if (!$("title").value) { try { $("title").value = (player.getVideoData() || {}).title || ""; } catch (e) {} }
+            applySpeed();
             if (autoSegment) playSegment();
           },
           onError: function (ev) {
@@ -307,7 +322,7 @@
     });
   }
   function unmountPlayer() {
-    clearInterval(ticker); ticker = null; playerReady = false; segmentOn = false;
+    clearInterval(ticker); ticker = null; playerReady = false; segmentOn = false; switching = false;
     if (player) { try { player.destroy(); } catch (e) {} player = null; }
   }
 
@@ -335,7 +350,8 @@
   }
   function openEditor(opts) {
     var c = opts.clip;
-    cur = { videoId: c ? c.videoId : opts.videoId, clipId: c ? c.id : null, catId: c ? catOf(c) : (opts.catId || "") };
+    cur = { videoId: c ? c.videoId : opts.videoId, clipId: c ? c.id : null, catId: c ? catOf(c) : (opts.catId || ""), speed: c ? c.speed : 1, queue: null, qi: 0, saved: 0 };
+    $("editor").classList.remove("queue"); $("queueBox").hidden = true;
     $("clipForm").reset();
     $("start").value = c ? C.fmt(c.start) : (isNaN(opts.t) ? "" : C.fmt(opts.t));
     $("end").value = c ? C.fmt(c.end) : "";
@@ -343,6 +359,7 @@
     $("note").value = c ? c.note : "";
     $("note").hidden = !(c && c.note); $("noteToggle").hidden = !$("note").hidden;
     $("saveBtn").textContent = c ? "저장" : "서랍에 넣기";
+    $("saveMoreBtn").hidden = !!c; applySpeed();
     $("deleteBtn").hidden = !c; $("deleteBtn").textContent = "삭제"; deleteArmed = false;
     $("ytLink").href = "https://www.youtube.com/watch?v=" + cur.videoId + (c ? "&t=" + c.start + "s" : "");
     showRange(); renderCatChips();
@@ -354,9 +371,9 @@
   $("previewBtn").addEventListener("click", playSegment);
   $("noteToggle").addEventListener("click", function () { $("noteToggle").hidden = true; $("note").hidden = false; $("note").focus(); });
 
-  $("clipForm").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    if (!cur) return;
+  // more=true 면 저장한 뒤에도 같은 영상에 머물러 다음 구간을 이어서 찍는다.
+  function saveClip(more) {
+    if (!cur || cur.queue) return;
     var r = range();
     if (isNaN(r.s)) return setHint("hint", "시작을 콕 찍어 주세요.", true);
     if (isNaN(r.e)) return setHint("hint", "끝을 콕 찍어 주세요.", true);
@@ -365,16 +382,73 @@
     var clip = {
       id: prev ? prev.id : newId("c"), videoId: cur.videoId, start: r.s, end: r.e,
       title: $("title").value.trim(), note: $("note").value.trim(),
-      tags: prev ? prev.tags : [], categoryId: cur.catId || "",
+      tags: prev ? prev.tags : [], categoryId: cur.catId || "", speed: cur.speed,
       createdAt: prev ? prev.createdAt : Date.now()
     };
     var before = clips.slice();
     clips = clips.filter(function (c) { return c.id !== clip.id; });
     clips.push(clip); sortAll();
     if (!persist()) { clips = before; return setHint("hint", "저장 공간이 부족해요. 오래된 클립을 지워 주세요.", true); }
-    if (!prev) { confetti(); toast(CHEERS[clips.length % CHEERS.length]); }
-    history.back();
+    if (!more) {
+      if (!prev) { confetti(); toast(CHEERS[clips.length % CHEERS.length]); }
+      return history.back();
+    }
+    // 같은 영상에서 계속: 구간과 메모만 비우고 서랍·속도·재생 위치는 그대로 둔다.
+    cur.saved++; segmentOn = false;
+    $("start").value = ""; $("end").value = ""; $("note").value = "";
+    $("note").hidden = true; $("noteToggle").hidden = false;
+    var vt = ""; try { vt = (player.getVideoData() || {}).title || ""; } catch (e) {}
+    $("title").value = vt;
+    showRange();
+    toast("이 영상에서 " + cur.saved + "개째 저장! 다음 구간을 찍어 주세요");
+  }
+  $("clipForm").addEventListener("submit", function (ev) { ev.preventDefault(); saveClip(false); });
+  $("saveMoreBtn").addEventListener("click", function () { saveClip(true); });
+
+  // ---------- 이어서 재생: 서랍의 클립을 보이는 순서대로 본다 ----------
+  function showQueue() {
+    var x = cur.queue[cur.qi];
+    $("queuePos").textContent = (cur.qi + 1) + " / " + cur.queue.length;
+    $("queueTitle").textContent = x.title || "제목 없음";
+    $("queueRange").textContent = C.fmt(x.start) + " – " + C.fmt(x.end) + " · " + C.fmtLen(x.end - x.start);
+    $("queuePrev").disabled = cur.qi === 0;
+    $("queueNext").disabled = cur.qi === cur.queue.length - 1;
+    $("start").value = C.fmt(x.start); $("end").value = C.fmt(x.end);
+    $("ytLink").href = "https://www.youtube.com/watch?v=" + x.videoId + "&t=" + x.start + "s";
+  }
+  function openQueue(list) {
+    var x = list[0];
+    cur = { videoId: x.videoId, clipId: null, catId: "", speed: x.speed, queue: list.slice(), qi: 0, saved: 0 };
+    $("clipForm").reset(); $("title").value = x.title || " "; // 제목 자동 채움이 끼어들지 않게 한다
+    $("editor").classList.add("queue"); $("queueBox").hidden = false;
+    showQueue(); applySpeed();
+    go("edit");
+    mountPlayer(x.videoId, x.start, true);
+  }
+  function queueGo(i) {
+    if (!cur || !cur.queue || !player) return;
+    if (i < 0) return;
+    if (i >= cur.queue.length) {
+      // 마지막 클립까지 봤다: 멈추고 알려 준다.
+      segmentOn = false;
+      try { player.pauseVideo(); } catch (e) {}
+      return toast("끝까지 다 봤어요");
+    }
+    var x = cur.queue[i], sameVideo = x.videoId === cur.videoId;
+    cur.qi = i; cur.speed = x.speed; cur.videoId = x.videoId;
+    showQueue();
+    segmentOn = true;
+    if (sameVideo) { player.seekTo(x.start, true); player.playVideo(); applySpeed(); }
+    else { switching = true; player.loadVideoById({ videoId: x.videoId, startSeconds: x.start }); $("speedBtn").textContent = C.fmtSpeed(x.speed); }
+  }
+  $("queuePrev").addEventListener("click", function () { if (cur && cur.queue) queueGo(cur.qi - 1); });
+  $("queueNext").addEventListener("click", function () { if (cur && cur.queue) queueGo(cur.qi + 1); });
+  $("playAllBtn").addEventListener("click", function () {
+    var q = $("q").hidden ? "" : $("q").value.trim().toLowerCase();
+    var list = clipsIn(curCat).filter(function (x) { return !q || (x.title + " " + x.note).toLowerCase().indexOf(q) >= 0; });
+    if (list.length) openQueue(list);
   });
+
   // 실수로 지우지 않게 두 번 눌러야 삭제된다.
   $("deleteBtn").addEventListener("click", function () {
     if (!deleteArmed) { deleteArmed = true; $("deleteBtn").textContent = "한 번 더 누르면 삭제돼요"; return; }

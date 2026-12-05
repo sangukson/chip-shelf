@@ -83,6 +83,7 @@
         <h1 id="catName"></h1>
         <p id="catCount"></p>
       </div>
+      <button type="button" id="playAllBtn" class="btn small" data-icon="play" hidden>이어서 재생</button>
     </div>
     <input id="q" class="input search" type="search" placeholder="검색" aria-label="클립 검색" hidden>
     <div id="list"></div>
@@ -109,7 +110,21 @@
   <div class="body">
     <div class="now-row">
       <span class="now" id="now" aria-label="현재 위치">0:00</span>
-      <button type="button" id="previewBtn" class="btn small" data-icon="play">구간 재생</button>
+      <div class="now-actions">
+        <button type="button" id="speedBtn" class="btn small" aria-label="재생 속도">1x</button>
+        <button type="button" id="previewBtn" class="btn small" data-icon="play">구간 재생</button>
+      </div>
+    </div>
+
+    <!-- 이어서 재생: 서랍의 클립을 순서대로 본다 -->
+    <div id="queueBox" class="queue-box" hidden>
+      <p class="queue-pos" id="queuePos"></p>
+      <h2 class="queue-title" id="queueTitle"></h2>
+      <p class="queue-range" id="queueRange"></p>
+      <div class="row">
+        <button type="button" id="queuePrev" class="btn" data-icon="chevronLeft">이전</button>
+        <button type="button" id="queueNext" class="btn primary">다음<span data-icon="chevronRight"></span></button>
+      </div>
     </div>
 
     <div class="marks">
@@ -136,7 +151,10 @@
       <textarea id="note" class="input" rows="3" placeholder="메모" aria-label="메모" hidden></textarea>
       <button type="button" id="deleteBtn" class="textbtn left danger" hidden>삭제</button>
       <div class="cta">
-        <button class="btn primary big" type="submit" id="saveBtn">서랍에 넣기</button>
+        <div class="cta-row">
+          <button class="btn big" type="button" id="saveMoreBtn">저장하고 계속</button>
+          <button class="btn primary big" type="submit" id="saveBtn">서랍에 넣기</button>
+        </div>
       </div>
     </form>
   </div>

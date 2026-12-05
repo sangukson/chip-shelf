@@ -55,6 +55,8 @@
     return { id: id, t: parseTime(u.searchParams.get("t") || u.searchParams.get("start") || "") };
   }
 
+  var SPEEDS = [1, 1.25, 1.5, 2, 0.5, 0.75];
+
   // 백업에서 읽은 값이 클립 모양인지 확인하고 정리한다. 아니면 null.
   function normalizeClip(c) {
     if (!c || typeof c !== "object") return null;
@@ -66,9 +68,14 @@
       title: String(c.title || ""), note: String(c.note || ""),
       tags: Array.isArray(c.tags) ? c.tags.map(String).filter(Boolean) : [],
       categoryId: typeof c.categoryId === "string" ? c.categoryId : "",
+      speed: SPEEDS.indexOf(Number(c.speed)) >= 0 ? Number(c.speed) : 1,
       createdAt: Number(c.createdAt) || 0
     };
   }
+
+  // 재생 속도: 버튼을 누를 때마다 다음 값으로 넘어가고 끝에서 처음으로 돌아온다.
+  function nextSpeed(v) { return SPEEDS[(SPEEDS.indexOf(v) + 1) % SPEEDS.length]; }
+  function fmtSpeed(v) { return String(v) + "x"; }
 
   var CAT_COLORS = ["tomato", "sun", "mint", "sky", "grape", "pink"];
 
@@ -98,7 +105,7 @@
   }
 
   var api = { parseTime: parseTime, fmt: fmt, fmtLen: fmtLen, parseYouTube: parseYouTube, normalizeClip: normalizeClip,
-    normalizeCategory: normalizeCategory, parseBackup: parseBackup, CAT_COLORS: CAT_COLORS };
+    normalizeCategory: normalizeCategory, parseBackup: parseBackup, SPEEDS: SPEEDS, nextSpeed: nextSpeed, fmtSpeed: fmtSpeed, CAT_COLORS: CAT_COLORS };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ClipCore = api;
 })(typeof window !== "undefined" ? window : globalThis);

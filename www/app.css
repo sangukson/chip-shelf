@@ -169,7 +169,9 @@ textarea.input { resize: none; }
 .pick { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 .pick-label { padding-left: 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
 .cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 20px max(20px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); background: linear-gradient(to top, var(--bg) 62%, transparent); }
-.cta .btn { max-width: 600px; margin: 0 auto; display: flex; }
+.cta-row { display: flex; gap: 8px; max-width: 600px; margin: 0 auto; }
+.cta-row .btn { flex: 1 1 0; width: auto; min-width: 0; padding: 0 12px; }
+.cta-row #saveMoreBtn { background: var(--card); }
 
 /* 시트 */
 .sheet { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
@@ -204,6 +206,18 @@ body.has-install #home .body { padding-bottom: calc(210px + env(safe-area-inset-
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 30; translate: -50% 0; width: max-content; max-width: calc(100vw - 40px); padding: 14px 20px; border-radius: 100px; background: var(--solid); color: var(--solid-ink); font-size: 15px; line-height: 22.5px; font-weight: var(--seed-font-weight-medium); box-shadow: var(--seed-shadow-s2); animation: toastin 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
 @keyframes toastin { from { transform: translateY(12px); opacity: 0; } }
 .confetti { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 29; pointer-events: none; }
+
+/* 재생 속도, 이어서 재생 */
+.now-actions { display: flex; gap: 8px; }
+#speedBtn { min-width: 58px; font-variant-numeric: tabular-nums; }
+.cat-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+#editor.queue .marks, #editor.queue #hint, #editor.queue #clipForm { display: none; }
+.queue-box { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.queue-pos { margin: 0; font-size: 15px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.queue-title { margin: 0; font-size: 22px; line-height: 31px; font-weight: var(--seed-font-weight-bold); letter-spacing: -0.02em; }
+.queue-range { margin: 0 0 16px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.queue-box .btn .ico { width: 18px; height: 18px; }
+.queue-box .btn > span { display: inline-flex; }
 
 /* 아이콘(SEED), 이모지(토스페이스), 화면 전환 */
 .ico { width: 24px; height: 24px; flex: none; display: block; }

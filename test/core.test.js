@@ -59,3 +59,17 @@ test("categories and backup", () => {
   assert.strictEqual(C.parseBackup("garbage"), null);
   assert.strictEqual(C.parseBackup('{"x":1}'), null);
 });
+
+test("speed", () => {
+  const clip = { id: "c", videoId: "dQw4w9WgXcQ", start: 1, end: 5 };
+  assert.strictEqual(C.normalizeClip(clip).speed, 1);
+  assert.strictEqual(C.normalizeClip({ ...clip, speed: 0.5 }).speed, 0.5);
+  assert.strictEqual(C.normalizeClip({ ...clip, speed: 7 }).speed, 1);
+  // 한 바퀴 돌면 처음 값으로 돌아오고, 모든 값을 한 번씩 지난다
+  let v = 1; const seen = [];
+  for (let i = 0; i < C.SPEEDS.length; i++) { seen.push(v); v = C.nextSpeed(v); }
+  assert.strictEqual(v, 1);
+  assert.deepStrictEqual([...seen].sort(), [...C.SPEEDS].sort());
+  assert.strictEqual(C.nextSpeed(99), C.SPEEDS[0]);
+  assert.strictEqual(C.fmtSpeed(1.25), "1.25x");
+});
