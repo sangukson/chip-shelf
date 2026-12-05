@@ -11,8 +11,9 @@
   --ink: var(--seed-color-fg-neutral); --sub: var(--seed-color-fg-neutral-muted); --muted: var(--seed-color-fg-neutral-subtle); --faint: var(--seed-color-fg-placeholder);
   --press: var(--seed-color-bg-neutral-weak-pressed); --line: var(--seed-color-stroke-neutral-weak);
   --solid: var(--seed-color-bg-neutral-inverted); --solid-ink: var(--seed-color-fg-neutral-inverted);
-  --accent: var(--seed-color-bg-brand-solid); --accent-press: var(--seed-color-bg-brand-solid-pressed); --accent-ink: var(--seed-color-fg-on-brand-solid);
-  --accent-text: var(--seed-color-fg-brand); --danger: var(--seed-color-fg-critical);
+  /* 색은 흑백 위주: 주 버튼과 강조는 검정(다크 모드에서는 흰색), 빨강은 삭제에만 쓴다. */
+  --accent: var(--seed-color-bg-neutral-inverted); --accent-press: var(--seed-color-bg-neutral-inverted-pressed); --accent-ink: var(--seed-color-fg-neutral-inverted);
+  --accent-text: var(--seed-color-fg-neutral); --danger: var(--seed-color-fg-critical);
   --tomato: var(--seed-color-palette-red-600); --sun: var(--seed-color-palette-yellow-600); --mint: var(--seed-color-palette-green-600);
   --sky: var(--seed-color-palette-blue-600); --grape: var(--seed-color-palette-purple-600); --pink: var(--seed-color-palette-carrot-600);
   --r: var(--seed-radius-r3);
@@ -24,7 +25,7 @@ html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.45; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere; }
 button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
 button, summary, a, .cat { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--seed-color-stroke-focus-ring); outline-offset: 2px; }
 
 .body {
   display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 640px; margin: 0 auto;
@@ -57,7 +58,7 @@ textarea.input { resize: none; }
 .hint { margin: 0; padding-left: 4px; font-size: 14px; color: var(--muted); }
 .hint:empty { display: none; }
 .hint.err { color: var(--danger); }
-#hint:not(.err) { color: var(--accent-text); font-weight: 700; }
+#hint:not(.err) { color: var(--muted); font-weight: 500; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 14px;
@@ -80,11 +81,11 @@ textarea.input { resize: none; }
   animation: fadeup 0.3s ease-out backwards;
 }
 .cat:active { transform: scale(0.96); }
-.cover { display: grid; gap: 2px; width: 100%; aspect-ratio: 16 / 11; background: color-mix(in srgb, var(--c, var(--muted)) 22%, var(--card)); }
+.cover { display: grid; gap: 2px; width: 100%; aspect-ratio: 16 / 11; background: var(--seed-color-bg-neutral-weak); }
 .cover[data-n="2"] { grid-template-columns: 1fr 1fr; }
 .cover[data-n="3"] { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
 .cover[data-n="3"] .cover-cell:first-child { grid-row: 1 / 3; }
-.cover-cell { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: color-mix(in srgb, var(--c, var(--muted)) 30%, var(--card)); }
+.cover-cell { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--seed-color-bg-neutral-weak); }
 .cover-cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .cover[data-n="0"] { display: flex; align-items: center; justify-content: center; }
 .cover-emoji { font-size: 40px; line-height: 1; }
@@ -181,11 +182,11 @@ textarea.input { resize: none; }
 .sheet-panel::before { content: ""; position: absolute; top: 8px; left: 50%; translate: -50% 0; width: 36px; height: 4px; border-radius: 2px; background: var(--seed-color-palette-gray-400); }
 @keyframes rise { from { transform: translateY(100%); } }
 .sheet-panel h2 { margin: 0; font-size: var(--seed-font-size-t8); font-weight: var(--seed-font-weight-bold); letter-spacing: -0.03em; }
-.sheet-preview { align-self: center; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 38px; border-radius: 24px; background: color-mix(in srgb, var(--c, var(--muted)) 24%, var(--raise)); }
+.sheet-preview { align-self: center; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 38px; border-radius: 24px; background: var(--seed-color-bg-neutral-weak); }
 .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
 .emoji { aspect-ratio: 1; border: 0; border-radius: 12px; background: transparent; font-size: 22px; cursor: pointer; padding: 0; }
 .emoji[aria-pressed="true"] { background: var(--card); box-shadow: inset 0 0 0 2px var(--ink); }
-.color-row { display: flex; gap: 12px; justify-content: center; }
+.color-row { display: none; }
 .swatch { width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--c); cursor: pointer; padding: 0; }
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--raise), 0 0 0 5px var(--ink); }
 .sheet-panel .textbtn { align-self: center; }
@@ -198,7 +199,7 @@ textarea.input { resize: none; }
 .install-text b { color: var(--sub); }
 .install .iconbtn { color: var(--muted); width: 36px; height: 36px; }
 .install .iconbtn .ico { width: 18px; height: 18px; }
-.share-glyph { width: 16px; height: 16px; vertical-align: -3px; fill: #2f7df6; }
+.share-glyph { width: 16px; height: 16px; vertical-align: -3px; fill: var(--sub); }
 body.has-install #home .body { padding-bottom: calc(210px + env(safe-area-inset-bottom, 0px)); }
 .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 30; translate: -50% 0; width: max-content; max-width: calc(100vw - 40px); padding: 14px 20px; border-radius: 100px; background: var(--solid); color: var(--solid-ink); font-size: 15px; line-height: 22.5px; font-weight: var(--seed-font-weight-medium); box-shadow: var(--seed-shadow-s2); animation: toastin 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
 @keyframes toastin { from { transform: translateY(12px); opacity: 0; } }
