@@ -18,6 +18,9 @@
 <script src="theme.js"></script>
 <link rel="stylesheet" href="vendor/pretendard/pretendard.css">
 <link rel="stylesheet" href="vendor/seed-design/base.min.css">
+<!-- 이모지를 토스페이스로 통일한다(토스 공개 글꼴, 안내된 CDN 사용). 못 불러오면 기기 기본 이모지로 보인다. -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/toss/tossface/dist/tossface.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -43,7 +46,7 @@
         <span id="installSteps"><b>공유</b> <svg class="share-glyph" viewBox="0 0 24 24" aria-label="공유"><path d="M12 2.6a1 1 0 0 1 .7.3l3.5 3.5a1 1 0 1 1-1.4 1.4L13 6v8.5a1 1 0 1 1-2 0V6L9.2 7.8a1 1 0 0 1-1.4-1.4l3.5-3.5a1 1 0 0 1 .7-.3ZM6 10h1.5a1 1 0 1 1 0 2H6v8h12v-8h-1.5a1 1 0 1 1 0-2H18a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/></svg> (안 보이면 <b>···</b> 안) → <b>홈 화면에 추가</b></span>
       </div>
       <button type="button" id="installBtn" class="btn primary small" hidden>설치</button>
-      <button type="button" id="installClose" class="iconbtn" aria-label="닫기">✕</button>
+      <button type="button" id="installClose" class="iconbtn" data-icon="xmark" aria-label="닫기"></button>
     </aside>
 
     <details class="backup">
@@ -63,14 +66,14 @@
   <p class="hint" id="openHint" role="status"></p>
   <form id="openForm" class="dock-bar" novalidate>
     <input id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="링크 붙여넣기 또는 유튜브 검색" aria-label="유튜브 링크 또는 검색어" aria-describedby="openHint">
-    <button class="dock-go" type="submit" aria-label="열기">＋</button>
+    <button class="dock-go" type="submit" data-icon="plus" aria-label="열기"></button>
   </form>
 </div>
 
 <!-- 서랍 안: 그 분류의 클립들 -->
 <div id="catPage" class="screen" hidden>
   <header class="bar">
-    <button type="button" class="iconbtn back" data-back aria-label="뒤로">←</button>
+    <button type="button" class="iconbtn back" data-back data-icon="arrowLeft" aria-label="뒤로"></button>
     <button type="button" id="catEdit" class="textbtn">서랍 수정</button>
   </header>
   <div class="body">
@@ -90,15 +93,15 @@
   <p class="hint" id="catHint" role="status"></p>
   <form id="catOpenForm" class="dock-bar" novalidate>
     <input id="catUrl" type="text" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="이 서랍에 넣을 링크 또는 검색" aria-label="유튜브 링크 또는 검색어" aria-describedby="catHint">
-    <button class="dock-go" type="submit" aria-label="열기">＋</button>
+    <button class="dock-go" type="submit" data-icon="plus" aria-label="열기"></button>
   </form>
 </div>
 
 <!-- 재생·편집 -->
 <div id="editor" class="screen" hidden>
   <header class="bar">
-    <button type="button" class="iconbtn back" data-back aria-label="뒤로">←</button>
-    <a id="ytLink" class="textbtn" target="_blank" rel="noopener">유튜브</a>
+    <button type="button" class="iconbtn back" data-back data-icon="arrowLeft" aria-label="뒤로"></button>
+    <a id="ytLink" class="textbtn withico" target="_blank" rel="noopener">유튜브<span data-icon="arrowUpRight"></span></a>
   </header>
 
   <div class="player"><div id="player"></div><p id="playerMsg" class="playermsg" hidden></p></div>
@@ -106,7 +109,7 @@
   <div class="body">
     <div class="now-row">
       <span class="now" id="now" aria-label="현재 위치">0:00</span>
-      <button type="button" id="previewBtn" class="btn small">▶ 구간 재생</button>
+      <button type="button" id="previewBtn" class="btn small" data-icon="play">구간 재생</button>
     </div>
 
     <div class="marks">
@@ -144,7 +147,7 @@
   <div class="sheet-dim" data-sheet-close></div>
   <form id="sheetForm" class="sheet-panel" novalidate>
     <h2 id="sheetTitle">새 서랍</h2>
-    <div class="sheet-preview" id="sheetPreview"><span id="sheetEmoji">💪</span></div>
+    <div class="sheet-preview" id="sheetPreview"><span id="sheetEmoji" class="emo">💪</span></div>
     <input id="catInput" class="input" maxlength="20" autocomplete="off" placeholder="서랍 이름 (예: 가슴, 팔, 어깨)" aria-label="서랍 이름">
     <div id="emojiGrid" class="emoji-grid" role="group" aria-label="아이콘"></div>
     <div id="colorRow" class="color-row" role="group" aria-label="색"></div>
@@ -160,6 +163,7 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
 
+<script src="icons.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 </body>

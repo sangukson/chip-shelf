@@ -21,6 +21,12 @@
 글꼴은 [Pretendard](https://github.com/orioncactus/pretendard) 1.3.9(SIL OFL 1.1)를 앱에 함께 넣었다
 (`www/vendor/pretendard/`, 필요한 글자 조각만 내려받는 방식).
 
+치수는 토스 TDS Mobile(`@toss/tds-mobile` 2.5.1, 코드는 가져오지 않고 값만 참고) 기준이다: 좌우 여백 20, 제목 26/35,
+버튼 56(r16)·48(r14)·38(r10), 누를 때 0.96 축소, 하단 버튼 여백 20, 토스트 알약 모양.
+아이콘은 SEED 아이콘 세트(`@karrotmarket/react-monochrome-icon` 1.37.0, Apache-2.0)의 경로를 `www/icons.js`에 담았다.
+이모지는 [토스페이스](https://github.com/toss/tossface)를 안내된 CDN으로 불러 쓰고(저작권 안내: https://toss.im/tossface/copyright),
+못 불러오면 기기 기본 이모지로 보인다.
+
 SEED의 NOTICE에 따라 당근 로고·이름·캐릭터는 쓰지 않는다. 스토어에 공개할 때 당근 앱처럼 보이지 않게 하려면
 `app.css` 맨 위에서 `--accent` 계열만 다른 색으로 바꾸면 된다.
 

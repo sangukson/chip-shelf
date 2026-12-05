@@ -47,6 +47,10 @@
   }
   function setHint(id, msg, isErr) { var h = $(id); h.textContent = msg || ""; h.className = "hint" + (isErr ? " err" : ""); }
   function colorVar(name) { return "var(--" + name + ")"; }
+  // 이모지 + 글자 라벨: 이모지만 토스페이스 글꼴로 그리도록 따로 감싼다.
+  function emojiLabel(emoji, text) {
+    return [el("span", { class: "emo", text: emoji }), document.createTextNode(" " + text)];
+  }
 
   // ---------- 재미 요소: 토스트, 색종이 ----------
   var toastTimer = null;
@@ -85,7 +89,7 @@
   function cover(list, emoji) {
     var shots = list.slice(0, 3);
     var box = el("span", { class: "cover", "data-n": String(shots.length) });
-    if (!shots.length) { box.appendChild(el("span", { class: "cover-emoji", text: emoji })); return box; }
+    if (!shots.length) { box.appendChild(el("span", { class: "cover-emoji emo", text: emoji })); return box; }
     shots.forEach(function (x) {
       var cell = el("span", { class: "cover-cell" });
       var img = el("img", { src: "https://i.ytimg.com/vi/" + x.videoId + "/mqdefault.jpg", alt: "", loading: "lazy" });
@@ -96,7 +100,7 @@
   }
   function catCard(o) {
     var b = el("button", { class: "cat" + (o.cls ? " " + o.cls : ""), type: "button" }, [
-      o.cls === "add" ? el("span", { class: "cover", "data-n": "0" }, [el("span", { class: "cover-emoji", text: "＋" })]) : cover(o.list, o.emoji),
+      o.cls === "add" ? el("span", { class: "cover", "data-n": "0" }, [window.ClipIcons.make("plus")]) : cover(o.list, o.emoji),
       el("span", { class: "cat-meta" }, [
         el("span", { class: "cat-name", text: o.name }),
         o.list ? el("span", { class: "cat-count", text: "클립 " + o.list.length + "개" }) : null
@@ -124,7 +128,7 @@
     $("starter").hidden = cats.length > 0;
     var chips = $("starterChips"); chips.textContent = "";
     STARTERS.forEach(function (s) {
-      var ch = el("button", { class: "chip", type: "button", text: s[1] + " " + s[0] });
+      var ch = el("button", { class: "chip", type: "button" }, emojiLabel(s[1], s[0]));
       ch.addEventListener("click", function () { addCategory(s[0], s[1], s[2]); renderHome(); toast(s[1] + " " + s[0] + " 서랍 생성!"); });
       chips.appendChild(ch);
     });
@@ -152,7 +156,7 @@
     if (!shown.length) {
       list.appendChild(el("p", { class: "empty" }, mine.length
         ? [document.createTextNode("검색 결과가 없어요")]
-        : [el("span", { class: "big", text: "🫙" }), document.createTextNode("아직 텅 비었어요. 첫 클립을 콕 넣어 보세요!")]));
+        : [el("span", { class: "big emo", text: "🫙" }), document.createTextNode("아직 텅 비었어요. 첫 클립을 콕 넣어 보세요!")]));
       return;
     }
     shown.forEach(function (x) {
@@ -198,7 +202,7 @@
   }
   function closeSheet() { $("sheet").hidden = true; }
   EMOJIS.forEach(function (e) {
-    var b = el("button", { class: "emoji", type: "button", text: e });
+    var b = el("button", { class: "emoji emo", type: "button", text: e });
     b.addEventListener("click", function () { sheet.emoji = e; paintSheet(); });
     $("emojiGrid").appendChild(b);
   });
@@ -320,12 +324,12 @@
   function renderCatChips() {
     var box = $("catChips"); box.textContent = "";
     cats.forEach(function (c) {
-      var ch = el("button", { class: "chip", type: "button", "aria-pressed": String(cur.catId === c.id), text: c.emoji + " " + c.name });
+      var ch = el("button", { class: "chip", type: "button", "aria-pressed": String(cur.catId === c.id) }, emojiLabel(c.emoji, c.name));
       ch.style.setProperty("--c", colorVar(c.color));
       ch.addEventListener("click", function () { cur.catId = cur.catId === c.id ? "" : c.id; renderCatChips(); });
       box.appendChild(ch);
     });
-    var add = el("button", { class: "chip add", type: "button", text: "＋ 새 서랍" });
+    var add = el("button", { class: "chip add", type: "button" }, [window.ClipIcons.make("plus"), document.createTextNode("새 서랍")]);
     add.addEventListener("click", function () { openSheet(null, function (c) { if (cur) { cur.catId = c.id; renderCatChips(); } }); });
     box.appendChild(add);
   }
